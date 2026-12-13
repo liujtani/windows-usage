@@ -36,15 +36,13 @@ winget 本身**不托管安装包**。它维护的是一份**清单仓库（mani
 
 ### 1.2 和 Microsoft Store、控制面板的关系
 
-| 入口 | 管理什么 | 数据来源 |
-| --- | --- | --- |
-| Microsoft Store | MSIX/APPX 打包的应用 | msstore 源 |
-| 控制面板 / 设置 | 传统 exe/msi 应用 | 注册表卸载项 |
-| winget | 以上**两者都能管** | `winget` + `msstore` 两个源 |
+| 入口            | 管理什么             | 数据来源                    |
+| --------------- | -------------------- | --------------------------- |
+| Microsoft Store | MSIX/APPX 打包的应用 | msstore 源                  |
+| 控制面板 / 设置 | 传统 exe/msi 应用    | 注册表卸载项                |
+| winget          | 以上**两者都能管**   | `winget` + `msstore` 两个源 |
 
 `winget list` 能把 Store 应用、传统应用、绿色软件（部分）都列出来，这是它比控制面板好用的地方。
-
----
 
 ## 2. 两个源
 
@@ -61,10 +59,10 @@ msstore https://storeedgefd.dsx.mp.microsoft.com/v9.0
 winget  https://cdn.winget.microsoft.com/cache
 ```
 
-| 源 | 内容 | 特点 |
-| --- | --- | --- |
-| `winget` | 社区清单仓库（GitHub: microsoft/winget-pkgs） | 包多，更新快，传统 exe/msi 为主 |
-| `msstore` | Microsoft Store 目录 | 只有 Store 上架的应用，需 Store 协议 |
+| 源        | 内容                                          | 特点                                 |
+| --------- | --------------------------------------------- | ------------------------------------ |
+| `winget`  | 社区清单仓库（GitHub: microsoft/winget-pkgs） | 包多，更新快，传统 exe/msi 为主      |
+| `msstore` | Microsoft Store 目录                          | 只有 Store 上架的应用，需 Store 协议 |
 
 **默认优先用 `winget` 源**。两个源可能有同名软件的不同版本，混装会出现"装了两份"。
 
@@ -75,8 +73,6 @@ winget source update
 # 重置源（缓存损坏时）
 winget source reset --force
 ```
-
----
 
 ## 3. 核心命令
 
@@ -122,18 +118,18 @@ winget install --id Some.App --location "D:\Apps\SomeApp"
 
 参数解释：
 
-| 参数 | 含义 | 什么时候用 |
-| --- | --- | --- |
-| `-e` / `--exact` | ID 必须完全相等 | **总是加**。否则 `Git` 可能匹配到 `GitHubDesktop` |
-| `-s` / `--source` | 限定源 | 同名包冲突时 |
-| `--scope` | `user` / `machine` | 想免管理员用 user；想全局可用用 machine |
-| `--silent` | 强制静默 | 默认多数包已静默，极少需要 |
-| `--interactive` | 强制交互 | 需要选安装路径、要取消捆绑时 |
-| `--accept-package-agreements` | 自动同意许可 | 脚本里必加，否则会卡住 |
-| `--accept-source-agreements` | 自动同意源协议 | 首次用 `msstore` 源时必加 |
-| `--force` | 已安装也重装 | 修复损坏的安装 |
-| `--no-upgrade` | 已装则跳过 | 批量脚本里避免"降级/升级" |
-| `--disable-interactivity` | 禁止一切交互 | CI 里用 |
+| 参数                          | 含义               | 什么时候用                                        |
+| ----------------------------- | ------------------ | ------------------------------------------------- |
+| `-e` / `--exact`              | ID 必须完全相等    | **总是加**。否则 `Git` 可能匹配到 `GitHubDesktop` |
+| `-s` / `--source`             | 限定源             | 同名包冲突时                                      |
+| `--scope`                     | `user` / `machine` | 想免管理员用 user；想全局可用用 machine           |
+| `--silent`                    | 强制静默           | 默认多数包已静默，极少需要                        |
+| `--interactive`               | 强制交互           | 需要选安装路径、要取消捆绑时                      |
+| `--accept-package-agreements` | 自动同意许可       | 脚本里必加，否则会卡住                            |
+| `--accept-source-agreements`  | 自动同意源协议     | 首次用 `msstore` 源时必加                         |
+| `--force`                     | 已安装也重装       | 修复损坏的安装                                    |
+| `--no-upgrade`                | 已装则跳过         | 批量脚本里避免"降级/升级"                         |
+| `--disable-interactivity`     | 禁止一切交互       | CI 里用                                           |
 
 **`--scope` 的坑**：不是所有包都同时提供 user 和 machine 两种安装器。指定了不支持的范围会报 "No applicable installer"。这时去掉 `--scope`，让它自己选。
 
@@ -208,8 +204,6 @@ winget hash .\setup.exe # 算安装包哈希（写 manifest 用）
 winget validate .\manifest.yaml  # 校验清单
 ```
 
----
-
 ## 4. 配置：settings.json
 
 `winget settings` 会调用系统的 JSON 编辑器（装了 VS Code 就是它）打开：
@@ -222,35 +216,33 @@ winget validate .\manifest.yaml  # 校验清单
 
 ```json
 {
-  "$schema": "https://aka.ms/winget-settings.schema.json",
+	"$schema": "https://aka.ms/winget-settings.schema.json",
 
-  "installBehavior": {
-    "preferences": {
-      "scope": "machine"
-    }
-  },
+	"installBehavior": {
+		"preferences": {
+			"scope": "machine"
+		}
+	},
 
-  "telemetry": {
-    "disable": true
-  },
+	"telemetry": {
+		"disable": true
+	},
 
-  "network": {
-    "downloader": "do"
-  }
+	"network": {
+		"downloader": "do"
+	}
 }
 ```
 
-| 配置 | 作用 |
-| --- | --- |
-| `installBehavior.preferences.scope` | 默认安装范围。设 `machine` 后不用每次写 `--scope` |
-| `installBehavior.preferences.locale` | 优先语言 |
-| `telemetry.disable` | 关遥测 |
-| `network.downloader` | `default` / `wininet` / `do`。代理有问题时切换试试 |
-| `experimentalFeatures` | 实验特性开关 |
+| 配置                                 | 作用                                               |
+| ------------------------------------ | -------------------------------------------------- |
+| `installBehavior.preferences.scope`  | 默认安装范围。设 `machine` 后不用每次写 `--scope`  |
+| `installBehavior.preferences.locale` | 优先语言                                           |
+| `telemetry.disable`                  | 关遥测                                             |
+| `network.downloader`                 | `default` / `wininet` / `do`。代理有问题时切换试试 |
+| `experimentalFeatures`               | 实验特性开关                                       |
 
 **关于默认 `scope`**：设成 `machine` 更符合"装一次全局可用"的直觉，但每次安装都会弹 UAC。设成 `user` 则相反。老笔记里选的是 `machine`。
-
----
 
 ## 5. 代理与网络
 
@@ -271,55 +263,7 @@ winget source update
 
 如果代理是 SOCKS5 且系统代理设的是 PAC，winget 可能不认。改用全局模式（TUN/系统代理）即可。
 
----
-
-## 6. 与 scoop、chocolatey 的对比
-
-| | winget | scoop | chocolatey |
-| --- | --- | --- | --- |
-| 官方性 | 微软官方 | 社区 | 社区（商业版付费） |
-| 默认源规模 | 大（1 万+） | 中 | 大 |
-| 权限 | 多数需要管理员（machine 范围） | 完全不需要 | 需要管理员 |
-| 安装位置 | Program Files / 用户目录 | `~/scoop` 下，便携 | `C:\ProgramData\chocolatey` |
-| 适合 | GUI 应用、系统组件 | 命令行小工具 | 企业批量部署 |
-| 依赖处理 | 基本不管 | 有 | 有 |
-
-**实践建议**：只用 winget + 手动。三个包管理器并存，同一个软件被装三份，升级时互相踩，排查成本远大于收益。
-
-如果你的工作是"大量命令行工具"，可以加 scoop，但**明确分工**：winget 管 GUI，scoop 管 CLI。
-
----
-
-## 7. 安全注意事项
-
-1. **优先用官方 ID**。`winget search` 结果里如果有多个同名包，看 `Id` 是否是厂商域名的倒写（`Microsoft.*`、`Google.*`）。
-2. **安装前 `winget show` 一眼**。看 `Publisher`、`Installer Url` 是不是官方域名。
-3. **警惕静默安装捆绑**。静默模式下安装器的"推荐安装 XXX"会被自动同意。
-4. **不要用 `--force` 掩盖错误**。它跳过的是"已安装"检查，不是安装失败。
-5. **别拿 winget 装来源可疑的"破解版"**。清单是社区提交的，有人会提交带后门的包，哈希只保证"你下到的和清单里写的一致"。
-
----
-
-## 8. 故障排查表
-
-| 返回码 / 现象 | 含义 | 处理 |
-| --- | --- | --- |
-| `0x8A15000F` | 找不到匹配的清单 | 检查 ID 拼写；`winget source update`；换关键字搜 |
-| `0x8A15002B` | 包已安装（或无可升级版本） | 加 `--force` 强制重装；或先 uninstall |
-| `0x8A150011` | 安装程序执行失败 | 看日志 `%LOCALAPPDATA%\Packages\Microsoft.DesktopAppInstaller_8wekyb3d8bbwe\LocalState\DiagOutputDir` |
-| `0x80073D02` | MSIX 包被占用 | 关掉相关程序，或重启 |
-| `0x80073CF3` | MSIX 依赖缺失 | 装 VCLibs / .NET 运行时 |
-| 一直卡在"正在安装" | 安装器在等交互 | 加 `--interactive` 手动点 |
-| 搜不到某个软件 | 源缓存旧 / 不在源里 | `winget source update`；或去官网下载 |
-| 装完找不到命令 | PATH 未刷新 | 重开终端；检查 `$env:PATH` |
-| 下载极慢 | 走 CDN，代理未覆盖 | 开系统代理；改 `network.downloader` |
-| `winget` 命令不存在 | App Installer 太旧/损坏 | Store 更新"应用安装程序" |
-
-日志目录是排查的第一现场，**每次失败都去那里看实际调用命令和安装器输出**。
-
----
-
-## 9. 进阶：声明式配置
+## 6. 进阶：声明式配置
 
 winget 支持用 YAML 描述"一台机器应该是什么样"，由 DSC（Desired State Configuration）执行：
 
@@ -341,32 +285,3 @@ winget configure .\configuration.dsc.yaml
 ```
 
 这套东西对个人用户**收益不大**，配置写起来比 `import` 麻烦。它的价值在企业：一次性定义开发机镜像。知道有这个能力即可，不用现在学。
-
----
-
-## 10. 一页速查
-
-```powershell
-# 查
-winget search <关键字>
-winget show --id <ID>
-winget list --upgrade-available
-
-# 装
-winget install --id <ID> -e --source winget
-
-# 升
-winget upgrade --id <ID>
-winget upgrade --all
-
-# 卸
-winget uninstall --id <ID> -e
-
-# 备份 / 还原
-winget export -o packages.json --include-versions
-winget import -i packages.json --accept-package-agreements --accept-source-agreements
-
-# 维护
-winget source update
-winget --info
-```

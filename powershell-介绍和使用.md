@@ -8,13 +8,13 @@
 
 和 cmd / bash 最大的差别：
 
-| | cmd / bash | PowerShell |
-| --- | --- | --- |
-| 管道里传什么 | 文本行 | **对象** |
-| 输出 | 字符串 | 结构化对象（有属性、有方法） |
-| 命令 | 一个个独立 exe | cmdlet（内置）+ exe + 函数 + 别名 |
-| 语言 | 几乎没有 | 完整脚本语言（变量、函数、类、模块） |
-| 跨平台 | 否 | PowerShell 7 跨平台 |
+|              | cmd / bash     | PowerShell                           |
+| ------------ | -------------- | ------------------------------------ |
+| 管道里传什么 | 文本行         | **对象**                             |
+| 输出         | 字符串         | 结构化对象（有属性、有方法）         |
+| 命令         | 一个个独立 exe | cmdlet（内置）+ exe + 函数 + 别名    |
+| 语言         | 几乎没有       | 完整脚本语言（变量、函数、类、模块） |
+| 跨平台       | 否             | PowerShell 7 跨平台                  |
 
 "传对象"这件事的实际意义：
 
@@ -26,19 +26,17 @@ Get-Process | Where-Object { $_.CPU -gt 100 } | Select-Object Name, CPU
 
 `Get-Process` 返回的不是一行行文字，而是一堆 `System.Diagnostics.Process` 对象。所以你可以直接 `.CPU`、`.Name`，不需要解析文本。
 
----
-
 ## 2. 两个 PowerShell 要分清
 
 Windows 上**同时存在两个** PowerShell，这是所有混乱的来源：
 
-| | Windows PowerShell 5.1 | PowerShell 7.x |
-| --- | --- | --- |
-| 可执行文件 | `powershell.exe` | `pwsh.exe` |
-| 内核 | .NET Framework 4.x | .NET 8/9 |
-| 安装位置 | `C:\Windows\System32\WindowsPowerShell\v1.0` | `C:\Program Files\PowerShell\7` |
-| 平台 | 仅 Windows | Windows / Linux / macOS |
-| 状态 | 系统组件，只修安全漏洞，不加功能 | **活跃开发**，新功能都在这 |
+|            | Windows PowerShell 5.1                       | PowerShell 7.x                  |
+| ---------- | -------------------------------------------- | ------------------------------- |
+| 可执行文件 | `powershell.exe`                             | `pwsh.exe`                      |
+| 内核       | .NET Framework 4.x                           | .NET 8/9                        |
+| 安装位置   | `C:\Windows\System32\WindowsPowerShell\v1.0` | `C:\Program Files\PowerShell\7` |
+| 平台       | 仅 Windows                                   | Windows / Linux / macOS         |
+| 状态       | 系统组件，只修安全漏洞，不加功能             | **活跃开发**，新功能都在这      |
 
 你可以简单记成：**`powershell.exe` 是系统自带的"老版本"，`pwsh.exe` 是你自己装的新版本**。两者可以共存，互不干扰（各自的 `$PROFILE`、各自的模块目录）。
 
@@ -54,8 +52,6 @@ PSEdition                      Core
 ```
 
 `PSEdition` 是 `Desktop` 就是 5.1，是 `Core` 就是 7.x。
-
----
 
 ## 3. 日常使用：从零到能干活
 
@@ -120,12 +116,12 @@ Get-Service | Measure-Object                            # 计数/求和
 
 四个最常用的管道命令，记住它们就能干 80% 的活：
 
-| 命令 | 类比 SQL | 作用 |
-| --- | --- | --- |
-| `Where-Object` | `WHERE` | 筛行 |
-| `Select-Object` | `SELECT` | 选列 / 取前 N 条 |
-| `Sort-Object` | `ORDER BY` | 排序 |
-| `ForEach-Object` | 循环 | 对每行做操作 |
+| 命令             | 类比 SQL   | 作用             |
+| ---------------- | ---------- | ---------------- |
+| `Where-Object`   | `WHERE`    | 筛行             |
+| `Select-Object`  | `SELECT`   | 选列 / 取前 N 条 |
+| `Sort-Object`    | `ORDER BY` | 排序             |
+| `ForEach-Object` | 循环       | 对每行做操作     |
 
 ```powershell
 # 取 CPU 占用最高的 5 个进程
@@ -310,8 +306,6 @@ Set-PSReadLineKeyHandler -Key DownArrow -Function HistorySearchForward
 - `Tab` 弹菜单补全（不是一个个循环）；
 - `↑` 按前缀搜历史（而不是逐条翻）。
 
----
-
 ## 4. 脚本入门
 
 ### 4.1 最小脚本
@@ -435,31 +429,29 @@ if ($p) {
 } else { 'port free' }
 ```
 
----
-
 ## 5. PowerShell 5.1 与 7 的差别
 
 ### 5.1 关键差异表
 
-| 维度 | 5.1 | 7.x |
-| --- | --- | --- |
-| 运行时 | .NET Framework 4.x | .NET 8/9 |
-| 平台 | 仅 Windows | 跨平台 |
-| 可执行文件 | `powershell.exe` | `pwsh.exe` |
-| 默认编码 | ANSI/UTF-16（`Out-File` 默认 UTF-16LE） | **UTF-8 无 BOM** |
-| `&&` `\|\|` | ❌ 不支持 | ✅ 支持 |
-| 三目 `? :` | ❌ | ✅ |
-| `??` / `??=` | ❌ | ✅ |
-| `ForEach-Object -Parallel` | ❌ | ✅ |
-| `Get-ChildItem -FollowSymlink` | ❌ | ✅ |
-| `ConvertFrom-Json -AsHashtable` | ❌ | ✅ |
-| `curl` / `wget` 别名 | ✅ 指向 `Invoke-WebRequest` | ❌ 已移除（用真 curl） |
-| ISE 图形编辑器 | ✅ | ❌ 不再提供 |
-| 远程管理 | WinRM | WinRM + **SSH** |
-| 模块兼容性 | 全部 Windows 模块 | 大部分兼容，少数需 WindowsCompatibility |
-| 更新方式 | Windows Update | winget / MSI / Store |
-| 性能 | 慢 | 明显快（尤其大量对象处理） |
-| 活跃开发 | ❌ 仅安全修复 | ✅ |
+| 维度                            | 5.1                                     | 7.x                                     |
+| ------------------------------- | --------------------------------------- | --------------------------------------- |
+| 运行时                          | .NET Framework 4.x                      | .NET 8/9                                |
+| 平台                            | 仅 Windows                              | 跨平台                                  |
+| 可执行文件                      | `powershell.exe`                        | `pwsh.exe`                              |
+| 默认编码                        | ANSI/UTF-16（`Out-File` 默认 UTF-16LE） | **UTF-8 无 BOM**                        |
+| `&&` `\|\|`                     | ❌ 不支持                               | ✅ 支持                                 |
+| 三目 `? :`                      | ❌                                      | ✅                                      |
+| `??` / `??=`                    | ❌                                      | ✅                                      |
+| `ForEach-Object -Parallel`      | ❌                                      | ✅                                      |
+| `Get-ChildItem -FollowSymlink`  | ❌                                      | ✅                                      |
+| `ConvertFrom-Json -AsHashtable` | ❌                                      | ✅                                      |
+| `curl` / `wget` 别名            | ✅ 指向 `Invoke-WebRequest`             | ❌ 已移除（用真 curl）                  |
+| ISE 图形编辑器                  | ✅                                      | ❌ 不再提供                             |
+| 远程管理                        | WinRM                                   | WinRM + **SSH**                         |
+| 模块兼容性                      | 全部 Windows 模块                       | 大部分兼容，少数需 WindowsCompatibility |
+| 更新方式                        | Windows Update                          | winget / MSI / Store                    |
+| 性能                            | 慢                                      | 明显快（尤其大量对象处理）              |
+| 活跃开发                        | ❌ 仅安全修复                           | ✅                                      |
 
 ### 5.2 最常踩的三个差异
 
@@ -526,8 +518,6 @@ powershell.exe -NoProfile -Command "Get-WindowsOptionalFeature -Online -FeatureN
 `Import-Module -UseWindowsPowerShell` 也能做类似的事（7.0+），本质是把命令转发给后台的 5.1 会话。
 
 **判断标准**：报错说"模块找不到"且它是 Windows 内置模块 → 用上面两种方法；如果是普通社区模块 → `Install-Module -Scope CurrentUser` 直接装 7 版本。
-
----
 
 ## 6. 迁移到 PowerShell 7
 
@@ -599,12 +589,12 @@ pwsh -NoProfile -File .\script.ps1
 
 `-NoProfile` 能排除 profile 干扰，快速定位是脚本问题还是环境问题。跑不通就看报错：
 
-| 报错 | 含义 | 处理 |
-| --- | --- | --- |
-| `The term 'X' is not recognized` | 模块/命令在 7 里不可用 | 装 7 版模块，或用 `Import-WinModule` |
-| 语法错误在 `&&` / `??` | 用了 7 的语法，但用 5.1 跑的 | 确认调用方是 `pwsh` |
-| 中文乱码 | 文件编码 / 输出编码 | 存 UTF-8 BOM（给 5.1）或统一 UTF-8（7） |
-| `Cannot convert ...` | .NET 类型行为差异 | 看具体类型，通常加显式转换 `[string]` |
+| 报错                             | 含义                         | 处理                                    |
+| -------------------------------- | ---------------------------- | --------------------------------------- |
+| `The term 'X' is not recognized` | 模块/命令在 7 里不可用       | 装 7 版模块，或用 `Import-WinModule`    |
+| 语法错误在 `&&` / `??`           | 用了 7 的语法，但用 5.1 跑的 | 确认调用方是 `pwsh`                     |
+| 中文乱码                         | 文件编码 / 输出编码          | 存 UTF-8 BOM（给 5.1）或统一 UTF-8（7） |
+| `Cannot convert ...`             | .NET 类型行为差异            | 看具体类型，通常加显式转换 `[string]`   |
 
 **第 7 步：保留 5.1 的用途**
 
@@ -622,53 +612,3 @@ function Invoke-WinPS {
     powershell.exe -NoProfile -Command $Command
 }
 ```
-
-### 6.3 迁移检查清单
-
-- [ ] `pwsh -v` 能跑，`$PSVersionTable.PSEdition` 是 `Core`
-- [ ] 7 的 `$PROFILE` 已建立并能正常 source
-- [ ] 提示符（oh-my-posh）在 7 里正常显示
-- [ ] 常用别名/函数已迁到 7 的 profile
-- [ ] `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` 已设
-- [ ] PSGallery 已设为 Trusted
-- [ ] Windows Terminal 默认 profile = PowerShell 7
-- [ ] VS Code 默认终端 = PowerShell 7
-- [ ] 至少 3 个常用脚本在 `pwsh -NoProfile` 下跑通
-- [ ] 明白哪些事要回退到 `powershell.exe` 做
-
----
-
-## 7. 常见坑
-
-| 现象 | 原因 | 处理 |
-| --- | --- | --- |
-| `.ps1` 无法运行，"禁止运行脚本" | ExecutionPolicy | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` |
-| 中文输出乱码 | 控制台代码页 / 输出编码 | `[Console]::OutputEncoding = [Text.Encoding]::UTF8`；或在 Terminal 里确认编码 |
-| 5.1 读中文脚本乱码 | 文件是无 BOM UTF-8 | 用"UTF-8 with BOM"保存 |
-| `curl` 参数不生效 | 5.1 里是别名 | 用 `curl.exe` 或 `Invoke-RestMethod` |
-| `Get-WindowsOptionalFeature` 找不到 | 7 里无 DISM 模块 | `Import-WinModule DISM` 或回退 `powershell.exe` |
-| profile 改了没生效 | 改的是另一个版本的 profile | 确认 `$PROFILE` 路径，5.1 和 7 分开 |
-| 提示符启动很慢 | 每次启动调外部程序 | 把 init 结果导出成静态 `.ps1` |
-| 脚本在 ISE 里正常、终端里不正常 | ISE 是 5.1 且行为特殊 | 别用 ISE，用 VS Code + PowerShell 扩展 |
-| `-ErrorAction SilentlyContinue` 吞掉了真错误 | 过度使用 | 只在"确实允许不存在"时用，其余走 try/catch |
-| `$?` 判断失效 | 上一条是非终止错误 | 用 `$LASTEXITCODE`（外部程序）或 `-ErrorAction Stop` |
-| 数组只有一个元素时行为不同 | PowerShell 会自动展开单元素数组 | 用 `@(...)` 强制数组，`$x.Count` 判断 |
-
----
-
-## 8. 学习路径建议
-
-如果只想要"能用"：
-
-1. `Get-Help -Examples`（不是背命令，是学怎么查）
-2. `Get-ChildItem` / `Get-Content` / `Where-Object` / `Select-Object` / `ForEach-Object`
-3. 配好 `$PROFILE`（提示符 + 历史搜索 + 补全）
-4. 会写 `param()` + `try/catch` 的 20 行脚本
-
-想再进一步：
-
-5. `Get-Member` 看对象结构（这是理解 PowerShell 的钥匙）
-6. 模块：`Get-Module -ListAvailable`、`Install-Module -Scope CurrentUser`
-7. `Get-Command -Module <名字>` 摸清一个模块能干什么
-8. JSON/YAML：`ConvertFrom-Json`、`ConvertTo-Json -Depth 10`
-9. 远程：`Invoke-Command -ComputerName`、`Enter-PSSession`（WinRM 或 SSH）
